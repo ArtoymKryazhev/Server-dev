@@ -51,16 +51,19 @@ class AuthenticationController(TokensController):
         :param is_refresh: Флаг для определения типа токена.
         :return: Признак корректности токена.
         """
+        token_id = token_dto.id
+        if token_id is None:
+            return False
         token_dto_from_db: Optional[Union[AccessTokenFullDto, RefreshTokenFullDto]]
         if is_refresh:
             token_dto_from_db = await self._refresh_token_repository.get_one_full_by_id(
-                object_id=token_dto.id,
+                object_id=token_id,
             )
         else:
             token_dto_from_db = await self._access_token_repository.get_one_full_by_id(
-                object_id=token_dto.id,
+                object_id=token_id,
             )
-        if token_dto_from_db is None or token_dto.id is None:
+        if token_dto_from_db is None:
             return False
         return (
             token_dto_from_db.user_id == token_dto.user_id
@@ -75,8 +78,9 @@ class AuthenticationController(TokensController):
         :return: Пустой ответ при успехе.
         """
         token_dto = CommonUtils.decode_jwt_token(token=refresh_token_request.refresh_token)
-        if await self._check_token(token_dto=token_dto, is_refresh=True):
-            await self._refresh_token_repository.delete_one_by_id(object_id=token_dto.id)
+        token_id = token_dto.id
+        if token_id is not None and await self._check_token(token_dto=token_dto, is_refresh=True):
+            await self._refresh_token_repository.delete_one_by_id(object_id=token_id)
             return dict()
         raise InvalidRefreshTokenError()
 
@@ -96,9 +100,10 @@ class AuthenticationController(TokensController):
             raise InvalidAccessTokenError()
         if await self._check_token(token_dto=token_dto):
             user_dto = await self._user_repository.get_one_full_by_id(object_id=token_dto.user_id)
-            if user_dto and not user_dto.is_deleted:
+            if user_dto and user_dto.id is not None and not user_dto.is_deleted:
                 return VerifyAccessTokenResponseMapper.map_verify_access_token_response(
                     access_token=verify_access_token_request.access_token,
+                    user_id=user_dto.id,
                 )
         raise InvalidAccessTokenError()
 
@@ -112,10 +117,11 @@ class AuthenticationController(TokensController):
             token_dto = CommonUtils.decode_jwt_token(token=refresh_token_request.refresh_token)
         except (ExpiredJwtTokenError, InvalidTokenError):
             raise InvalidRefreshTokenError()
-        if await self._check_token(token_dto=token_dto, is_refresh=True):
+        token_id = token_dto.id
+        if token_id is not None and await self._check_token(token_dto=token_dto, is_refresh=True):
             user_dto = await self._user_repository.get_one_full_by_id(object_id=token_dto.user_id)
             if user_dto and not user_dto.is_deleted and user_dto.id is not None:
-                await self._refresh_token_repository.delete_one_by_id(object_id=token_dto.id)
+                await self._refresh_token_repository.delete_one_by_id(object_id=token_id)
                 return await self.create_tokens(user_id=user_dto.id)
         raise InvalidRefreshTokenError()
 

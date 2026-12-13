@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560">
+  <rect width="760" height="560" fill="#ffffff"/>
+  <text x="380" y="36" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold">ERD Blog API</text>
+  <rect x="40" y="70" width="220" height="210" fill="#e8f4ff" stroke="#333"/>
+  <text x="50" y="94" font-family="Arial" font-size="14" font-weight="bold">users.user</text>
+  <text x="50" y="118" font-family="Arial" font-size="12">id PK</text>
+  <text x="50" y="136" font-family="Arial" font-size="12">username, email, login</text>
+  <text x="50" y="154" font-family="Arial" font-size="12">password</text>
+  <text x="50" y="172" font-family="Arial" font-size="12">last_login_at</text>
+  <text x="50" y="190" font-family="Arial" font-size="12">is_deleted, deleted_by</text>
+  <text x="50" y="208" font-family="Arial" font-size="12">deleted_at</text>
+  <rect x="420" y="70" width="220" height="210" fill="#fff4e8" stroke="#333"/>
+  <text x="430" y="94" font-family="Arial" font-size="14" font-weight="bold">post.post</text>
+  <text x="430" y="118" font-family="Arial" font-size="12">id PK</text>
+  <text x="430" y="136" font-family="Arial" font-size="12">user_id FK</text>
+  <text x="430" y="154" font-family="Arial" font-size="12">name, content</text>
+  <text x="430" y="172" font-family="Arial" font-size="12">created_at</text>
+  <text x="430" y="190" font-family="Arial" font-size="12">is_deleted, deleted_by</text>
+  <text x="430" y="208" font-family="Arial" font-size="12">deleted_at</text>
+  <rect x="40" y="340" width="220" height="150" fill="#e8ffe8" stroke="#333"/>
+  <text x="50" y="364" font-family="Arial" font-size="14" font-weight="bold">users.refresh_token</text>
+  <text x="50" y="388" font-family="Arial" font-size="12">id PK</text>
+  <text x="50" y="406" font-family="Arial" font-size="12">user_id FK</text>
+  <text x="50" y="424" font-family="Arial" font-size="12">expire_at, created_at</text>
+  <rect x="420" y="340" width="220" height="150" fill="#f4e8ff" stroke="#333"/>
+  <text x="430" y="364" font-family="Arial" font-size="14" font-weight="bold">users.access_token</text>
+  <text x="430" y="388" font-family="Arial" font-size="12">id PK</text>
+  <text x="430" y="406" font-family="Arial" font-size="12">user_id FK</text>
+  <text x="430" y="424" font-family="Arial" font-size="12">refresh_id FK</text>
+  <text x="430" y="442" font-family="Arial" font-size="12">expire_at, created_at</text>
+  <line x1="260" y1="175" x2="420" y2="175" stroke="#333" marker-end="url(#arrow)"/>
+  <line x1="150" y1="280" x2="150" y2="340" stroke="#333"/>
+  <line x1="260" y1="415" x2="420" y2="415" stroke="#333"/>
+  <line x1="150" y1="280" x2="530" y2="340" stroke="#333"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+  </defs>
+</svg>

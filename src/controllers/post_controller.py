@@ -1,6 +1,8 @@
+from datetime import date
 from typing import List
 from typing import Optional
 
+from src.builtin_types import external_request_session
 from src.interfaces.controllers import BaseControllerInterface
 from src.repositories import PostRepository
 from src.schemas.data_transfer_objects import PostFullDto
@@ -27,13 +29,38 @@ class PostController(BaseControllerInterface):
         """
         return await self._post_repository.get_many_full()
 
+    async def get_posts_by_user_id(
+            self,
+            user_id: int,
+            limit: int,
+            offset: int,
+            created_at: Optional[date] = None,
+    ) -> List[PostFullDto]:
+        """Отбор постов по ID пользователя.
+
+        :param user_id: ID пользователя.
+        :param limit: Количество записей.
+        :param offset: Смещение.
+        :param created_at: Дата создания.
+        :return: Список постов.
+        """
+        return await self._post_repository.get_posts_by_user_id(
+            user_id=user_id,
+            limit=limit,
+            offset=offset,
+            created_at=created_at,
+        )
+
     async def create_post(self, post: PostFullDto) -> PostFullDto:
         """Создание поста.
 
         :param post: Данные поста.
         :return: Созданный пост.
         """
-        return await self._post_repository.upsert(dto=post)
+        session = external_request_session.get()
+        return await self._post_repository.upsert(
+            dto=post.model_copy(update={'user_id': session.user_id}),
+        )
 
     async def update_post(self, post_id: int, post: PostFullDto) -> Optional[PostFullDto]:
         """Редактирование поста.
@@ -45,7 +72,10 @@ class PostController(BaseControllerInterface):
         existing = await self._post_repository.get_one_full_by_id(object_id=post_id)
         if existing is None:
             return None
-        return await self._post_repository.upsert(dto=post.model_copy(update={'id': post_id}))
+        session = external_request_session.get()
+        return await self._post_repository.upsert(
+            dto=post.model_copy(update={'id': post_id, 'user_id': session.user_id}),
+        )
 
     async def delete_post(self, post_id: int) -> bool:
         """Удаление поста.

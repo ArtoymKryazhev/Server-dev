@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="ERD" id="erd-schema">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="user" value="users.user&#10;id PK&#10;username&#10;email&#10;login&#10;password&#10;last_login_at&#10;is_deleted&#10;deleted_by&#10;deleted_at" style="shape=table;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="200" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="post" value="post.post&#10;id PK&#10;user_id FK&#10;name&#10;content&#10;created_at&#10;is_deleted&#10;deleted_by&#10;deleted_at" style="shape=table;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="360" y="80" width="200" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="refresh" value="users.refresh_token&#10;id PK&#10;user_id FK&#10;expire_at&#10;created_at" style="shape=table;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="220" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="access" value="users.access_token&#10;id PK&#10;user_id FK&#10;refresh_id FK&#10;expire_at&#10;created_at" style="shape=table;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="360" y="360" width="220" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" target="post">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="user" target="refresh">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="user" target="access">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="refresh" target="access">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

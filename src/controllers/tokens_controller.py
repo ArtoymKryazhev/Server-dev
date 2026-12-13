@@ -1,3 +1,4 @@
+from src.builtin_types import external_request_session
 from src.interfaces.controllers import BaseControllerInterface
 from src.repositories import AccessTokenRepository
 from src.repositories import RefreshTokenRepository
@@ -36,6 +37,9 @@ class TokensController(BaseControllerInterface):
         )
         access_token_full_dto = await self._access_token_repository.upsert(dto=access_token_full_dto)
         await self._user_repository.update_last_login_at(user_id=user_id)
+        application_id = external_request_session.get().application_id
+        refresh_token_full_dto.application_id = application_id
+        access_token_full_dto.application_id = application_id
         return TokensResponseMapper.map_tokens_response(
             access_token=CommonUtils.create_jwt_token(token_dto=access_token_full_dto),
             refresh_token=CommonUtils.create_jwt_token(token_dto=refresh_token_full_dto),

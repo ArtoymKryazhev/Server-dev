@@ -126,4 +126,5 @@ class BaseDbRepository(BaseRepositoryInterface, Generic[ModelType, FullSchema, S
         """
         delete_statement = delete(self._model_type).where(self._model_type.id == object_id)
         result = await self._async_db_session.execute(statement=delete_statement)
-        return result.rowcount == 1
+        rowcount = int(getattr(result, 'rowcount', 0) or 0)
+        return rowcount == 1

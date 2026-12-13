@@ -26,3 +26,9 @@ class AccessTokenFullDto(MixinIdSchema):
         description='ID refresh-токена',
         kw_only=True,
     )
+    application_id: int = Field(
+        default=0,
+        description='ID приложения',
+        exclude=True,
+        kw_only=True,
+    )
