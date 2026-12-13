@@ -1,34 +1,66 @@
 from fastapi import FastAPI
-from fastapi import Request
-from fastapi.responses import JSONResponse
 from uvicorn import run
 
-from src.exceptions import BaseResponseError
-from src.routers import authentication_router
-from src.routers import authorization_router
-from src.routers import post_router
-from src.routers import user_router
+from settings import app_settings
+from src.application import MountedApplication
+from src.application import RootApplication
+from src.builtin_types import CustomLogger
+from src.enums import ApplicationEnum
+from src.routers import admin_user_router
+from src.routers import web_authentication_router
+from src.routers import web_authorization_router
+from src.routers import web_post_router
 
 app = FastAPI()
-app.include_router(post_router)
-app.include_router(user_router)
-app.include_router(authorization_router)
-app.include_router(authentication_router)
 
-
-@app.exception_handler(BaseResponseError)
-async def handle_response_error(request: Request, exc: BaseResponseError) -> JSONResponse:
-    """Ответ с кодом и текстом прикладной ошибки."""
-    return JSONResponse(status_code=exc.code, content={'detail': exc.message})
+web_application = MountedApplication(
+    swagger_title_prefix='Web',
+    routers={
+        0: [],
+        1: [
+            web_post_router,
+            web_authorization_router,
+            web_authentication_router,
+        ],
+        2: [],
+    },
+    application_id=ApplicationEnum.web.value,
+    mount_path='/web',
+)
+admin_application = MountedApplication(
+    swagger_title_prefix='Admin',
+    routers={
+        0: [],
+        1: [
+            admin_user_router,
+        ],
+        2: [],
+    },
+    application_id=ApplicationEnum.admin.value,
+    mount_path='/admin',
+)
+main_application = RootApplication(
+    mounted_applications=[
+        admin_application,
+        web_application,
+    ],
+)
+application = main_application.create_app()
+app = application
 
 
 def main():
-    """Запуск сервера."""
-    run(
-        app,
-        host='127.0.0.1',
-        port=8000,
-    )
+    """Запуск тестового сервера."""
+    try:
+        CustomLogger.info('Start FastAPI application')
+        run(
+            application,
+            host=app_settings.HOST,
+            port=app_settings.PORT,
+            log_config=CustomLogger.LOGGING_CONFIG,
+        )
+    except Exception as e:
+        CustomLogger.error(f'FastAPI start failed: {e}')
 
 
 if __name__ == '__main__':

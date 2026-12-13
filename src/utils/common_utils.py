@@ -1,4 +1,9 @@
+from typing import Optional
 from typing import Union
+from urllib.parse import ParseResult
+from urllib.parse import urljoin
+from urllib.parse import urlparse
+from urllib.parse import urlunparse
 
 from jose import jwt
 from jose.exceptions import ExpiredSignatureError
@@ -27,6 +32,7 @@ class CommonUtils:
         """
         token_dict = {
             'user': str(token_dto.user_id),
+            'aud': str(token_dto.application_id),
             'exp': token_dto.expire_at.timestamp(),
             'iat': token_dto.created_at.timestamp(),
             'jti': str(token_dto.id),
@@ -46,12 +52,17 @@ class CommonUtils:
             decoded_dict = jwt.decode(
                 token=token,
                 key=app_settings.SECRET_KEY,
-                algorithms=[app_settings.JWT_ALGORITHM],
+                algorithms=[
+                    app_settings.JWT_ALGORITHM,
+                ],
+                options={'verify_aud': False},
             )
         except ExpiredSignatureError:
             raise ExpiredJwtTokenError()
         except JWTError:
             raise InvalidTokenError()
+        except Exception:
+            raise
         return TokenDtoMapper.get_from_decoded_dict(decoded_dict=decoded_dict)
 
     @staticmethod
@@ -64,3 +75,38 @@ class CommonUtils:
         :return: Результат проверки пароля.
         """
         return bool(password_context.verify(plain_password, hashed_password))
+
+    @staticmethod
+    def check_trail_slash(path: str) -> str:
+        """Проверка пути на закрывающий слэш.
+
+        :param path: Путь.
+        :return: Путь.
+        """
+        if not path.endswith('/'):
+            path += '/'
+        return path
+
+    @classmethod
+    def get_base_url(cls, url: str, mount_path: Optional[str] = None) -> str:
+        """Получение корневого URL.
+
+        :param url: URL.
+        :param mount_path: Наименование монтируемого приложения.
+        :return: Корневой URL.
+        """
+        parsed_base_url: ParseResult = urlparse(url=url)
+        path = parsed_base_url.path
+        if mount_path:
+            path = urljoin(base=cls.check_trail_slash(parsed_base_url.path), url=f'.{mount_path}')
+        result_base_url: str = urlunparse(
+            (
+                parsed_base_url.scheme,
+                parsed_base_url.netloc,
+                cls.check_trail_slash(path=path),
+                parsed_base_url.params,
+                parsed_base_url.query,
+                parsed_base_url.fragment,
+            ),
+        )
+        return result_base_url
