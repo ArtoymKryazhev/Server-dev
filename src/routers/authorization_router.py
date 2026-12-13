@@ -1,22 +1,25 @@
 from typing import Annotated
 
-from fastapi import APIRouter
 from fastapi import Depends
 
+from src.builtin_types import CustomLogger
 from src.controllers import AuthorizationController
 from src.dependencies import get_authorization_controller
 from src.schemas.requests import LoginRequestSchema
 from src.schemas.responses import TokensResponse
 
-authorization_router = APIRouter(
-    prefix='/authorization',
-    tags=['Авторизация'],
+from .custom_router import CustomRouter
+
+web_authorization_router = CustomRouter(
+    router_prefix='/authorization',
+    name='Авторизация',
+    description='Методы для работы с авторизацией',
     deprecated=False,
-    dependencies=None,
+    has_authentication=False,
 )
 
 
-@authorization_router.post(
+@web_authorization_router.api_router.post(
     path='/login',
     summary='Вход пользователя',
     response_model=TokensResponse,
@@ -26,4 +29,5 @@ async def user_login(
         authorization_controller: Annotated[AuthorizationController, Depends(get_authorization_controller)],
 ) -> TokensResponse:
     """Вход пользователя в приложение."""
+    CustomLogger.info('User login')
     return await authorization_controller.login_user(login_request=login_request)
