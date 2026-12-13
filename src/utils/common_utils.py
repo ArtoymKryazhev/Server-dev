@@ -1,3 +1,4 @@
+from email.message import EmailMessage
 from typing import Optional
 from typing import Union
 from urllib.parse import ParseResult
@@ -11,6 +12,8 @@ from jose.exceptions import JWTError
 from passlib.context import CryptContext
 
 from settings import app_settings
+from src.enums import EmailSubjectEnum
+from src.enums import EncodingEnum
 from src.exceptions import ExpiredJwtTokenError
 from src.exceptions import InvalidTokenError
 from src.schemas.data_transfer_objects import AccessTokenFullDto
@@ -110,3 +113,48 @@ class CommonUtils:
             ),
         )
         return result_base_url
+
+    @staticmethod
+    def build_email_message(
+            email_to: str,
+            email_message_content_string: str,
+            subject: EmailSubjectEnum,
+    ) -> EmailMessage:
+        """Сборка сообщения для отправки на почту.
+
+        :param email_to: Почта пользователя.
+        :param email_message_content_string: Шаблон сообщения.
+        :param subject: Предмет сообщения.
+        :return: Сообщение для отправки на почту.
+        """
+        email_message = EmailMessage()
+        email_message['From'] = app_settings.SMTP_USER
+        email_message['To'] = email_to
+        email_message['Subject'] = subject.value
+        email_message.set_content(email_message_content_string, subtype='html')
+        return email_message
+
+    @classmethod
+    def get_login_email_message(
+            cls,
+            email_to: str,
+            username: str,
+            email_message_content: bytes,
+    ) -> EmailMessage:
+        """Генерация сообщения об успешном входе для отправки на почту.
+
+        :param email_to: Почта адресата.
+        :param username: Имя пользователя.
+        :param email_message_content: Содержание почтового сообщения.
+        :return: Сообщение для отправки на почту.
+        """
+        email_message_content_string: str = email_message_content.decode(
+            encoding=EncodingEnum.UTF_8.value,
+        ).format(
+            username=username,
+        )
+        return cls.build_email_message(
+            email_to=email_to,
+            email_message_content_string=email_message_content_string,
+            subject=EmailSubjectEnum.SUCCESS_LOGIN_SUBJECT,
+        )
