@@ -1,9 +1,12 @@
+from datetime import date
 from typing import Annotated
 from typing import List
+from typing import Optional
 
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
+from fastapi import Query
 from fastapi import status
 
 from src.controllers import PostController
@@ -32,6 +35,32 @@ async def get_post_many(
 ) -> List[PostFullDto]:
     """Получение списка постов."""
     return await post_controller.get_post_many()
+
+
+@web_post_router.api_router.get(
+    '/user/{user_id}',
+    summary='Посты пользователя',
+    response_model=List[PostFullDto],
+    status_code=status.HTTP_200_OK,
+)
+async def get_posts_by_user_id(
+        post_controller: Annotated[PostController, Depends(get_post_controller)],
+        user_id: int = Path(description='ID пользователя', ge=1, examples=[1]),
+        limit: int = Query(default=20, ge=1, le=100, description='Размер страницы'),
+        offset: int = Query(default=0, ge=0, description='Смещение'),
+        created_at: Optional[date] = Query(
+            default=None,
+            alias='createdAt',
+            description='Дата создания',
+        ),
+) -> List[PostFullDto]:
+    """Отбор постов по ID пользователя с пагинацией и датой создания."""
+    return await post_controller.get_posts_by_user_id(
+        user_id=user_id,
+        limit=limit,
+        offset=offset,
+        created_at=created_at,
+    )
 
 
 @web_post_router.api_router.get(

@@ -18,9 +18,12 @@ class AccessTokenDtoMapper:
         :return: DTO access-токена.
         """
         created_at = datetime.now().replace(microsecond=0)
+        refresh_id = refresh_token_dto.id
+        if refresh_id is None:
+            raise ValueError('refresh_token_dto.id is required')
         return AccessTokenFullDto(
             user_id=user_id,
             expire_at=created_at + timedelta(minutes=app_settings.ACCESS_TOKEN_EXPIRES_MINUTES),
             created_at=created_at,
-            refresh_id=refresh_token_dto.id,
+            refresh_id=refresh_id,
         )

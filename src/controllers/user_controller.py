@@ -1,6 +1,8 @@
 from typing import List
 from typing import Optional
 
+from fastapi import HTTPException
+from fastapi import status
 from passlib.context import CryptContext
 
 from src.builtin_types import CustomLogger
@@ -108,7 +110,10 @@ class UserController(BaseControllerInterface):
         :param user_id: ID пользователя.
         :return: Пользователь.
         """
-        return await self._user_repository.get_one_full_by_id(object_id=user_id)
+        user = await self._user_repository.get_one_full_by_id(object_id=user_id)
+        if user is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Пользователь не найден')
+        return user
 
     async def delete(self, user_id: int) -> None:
         """Удаление пользователя.

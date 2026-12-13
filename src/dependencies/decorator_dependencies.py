@@ -40,6 +40,9 @@ def add_smtp_controller(
             smtp_repository=smtp_repository_factory(smtp_session=async_smtp_session),
             static_files_repository=static_files_repository_factory(),
         )
+        if not app_settings.IS_NEED_SEND_EMAIL:
+            await func(*args, **kwargs, smtp_controller=smtp_controller)
+            return
         try:
             await async_smtp_session.connect()
             await func(*args, **kwargs, smtp_controller=smtp_controller)

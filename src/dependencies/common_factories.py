@@ -117,4 +117,3 @@ def async_smtp_session_factory(
         start_tls=start_tls,
     )
     return async_smtp_session
-

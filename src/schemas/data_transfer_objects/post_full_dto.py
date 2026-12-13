@@ -10,6 +10,13 @@ from src.schemas.common import MixinSoftDeleteSchema
 class PostFullDto(MixinIdSchema, MixinSoftDeleteSchema):
     """Полный DTO постов."""
 
+    user_id: Optional[int] = Field(
+        description='ID пользователя',
+        default=None,
+        ge=1,
+        kw_only=True,
+        examples=[1],
+    )
     name: str = Field(
         description='Название поста',
         kw_only=True,

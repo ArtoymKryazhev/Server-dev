@@ -29,6 +29,7 @@ class RefreshTokenRepository(BaseDbRepository[RefreshTokenModel, RefreshTokenFul
         """
         statement = delete(self.model_type).where(RefreshTokenModel.expire_at < datetime.now())
         result = await self._async_db_session.execute(statement=statement)
+        deleted_tokens_count = int(getattr(result, 'rowcount', 0) or 0)
         return DeleteExpiredTokensResponseMapper.map_delete_expired_tokens_response(
-            deleted_tokens_count=result.rowcount,
+            deleted_tokens_count=deleted_tokens_count,
         )

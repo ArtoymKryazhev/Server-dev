@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from sqlalchemy import ForeignKey
+from sqlalchemy import Integer
 from sqlalchemy import String
 from sqlalchemy import TIMESTAMP
 from sqlalchemy import Text
@@ -11,6 +13,7 @@ from settings import app_settings
 
 from .mixin_auto_id_model import MixinAutoIdModel
 from .mixin_soft_delete_model import MixinSoftDeleteModel
+from .user_model import UserModel
 
 
 class PostModel(MixinAutoIdModel, MixinSoftDeleteModel):
@@ -22,6 +25,13 @@ class PostModel(MixinAutoIdModel, MixinSoftDeleteModel):
         'schema': app_settings.POSTS_SQL_SCHEMA,
     }
 
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey(UserModel.id, ondelete='CASCADE'),
+        nullable=False,
+        comment='ID пользователя',
+        sort_order=-55,
+    )
     name: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
