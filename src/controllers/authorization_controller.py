@@ -1,5 +1,6 @@
 from passlib.context import CryptContext
 
+from src.builtin_types import CustomLogger
 from src.exceptions import InvalidCredentialsError
 from src.repositories import AccessTokenRepository
 from src.repositories import RefreshTokenRepository
@@ -28,11 +29,11 @@ class AuthorizationController(TokensController):
         )
         self._password_context = password_context
 
-    async def login_user(self, login_request: LoginRequestSchema) -> TokensResponse:
+    async def login_user(self, login_request: LoginRequestSchema) -> tuple[TokensResponse, str, str]:
         """Вход пользователя в приложение.
 
         :param login_request: Данные для входа пользователя.
-        :return: Пара токенов.
+        :return: Пара токенов, имя пользователя и почта.
         """
         user_dto = await self._user_repository.get_user_by_login(login_request.login)
         if user_dto and user_dto.id is not None:
@@ -42,5 +43,8 @@ class AuthorizationController(TokensController):
                 password_context=self._password_context,
             )
             if is_valid_password:
-                return await self.create_tokens(user_id=user_dto.id)
+                CustomLogger.info(f'User login success: {login_request.login}')
+                token_response = await self.create_tokens(user_id=user_dto.id)
+                return token_response, user_dto.username, user_dto.email
+        CustomLogger.error(f'User login failed: {login_request.login}')
         raise InvalidCredentialsError()

@@ -1,7 +1,6 @@
 from typing import Annotated
 from typing import List
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
@@ -11,15 +10,18 @@ from src.controllers import PostController
 from src.dependencies import get_post_controller
 from src.schemas.data_transfer_objects import PostFullDto
 
-post_router = APIRouter(
-    prefix='/post',
-    tags=['Посты'],
+from .custom_router import CustomRouter
+
+web_post_router = CustomRouter(
+    router_prefix='/post',
+    name='Посты',
+    description='Методы для работы с постами',
     deprecated=False,
-    dependencies=None,
+    has_authentication=True,
 )
 
 
-@post_router.get(
+@web_post_router.api_router.get(
     '/many',
     summary='Список постов',
     response_model=List[PostFullDto],
@@ -32,7 +34,7 @@ async def get_post_many(
     return await post_controller.get_post_many()
 
 
-@post_router.get(
+@web_post_router.api_router.get(
     '/{post_id}',
     summary='Пост по идентификатору',
     response_model=PostFullDto,
@@ -49,7 +51,7 @@ async def get_post_by_id(
     return post
 
 
-@post_router.post(
+@web_post_router.api_router.post(
     '',
     summary='Создание поста',
     response_model=PostFullDto,
@@ -63,7 +65,7 @@ async def create_post(
     return await post_controller.create_post(post=post)
 
 
-@post_router.put(
+@web_post_router.api_router.put(
     '/{post_id}',
     summary='Редактирование поста',
     response_model=PostFullDto,
@@ -81,7 +83,7 @@ async def update_post(
     return updated
 
 
-@post_router.delete(
+@web_post_router.api_router.delete(
     '/{post_id}',
     summary='Удаление поста',
     status_code=status.HTTP_204_NO_CONTENT,

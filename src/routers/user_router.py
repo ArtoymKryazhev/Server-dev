@@ -1,7 +1,6 @@
 from typing import Annotated
 from typing import List
 
-from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import HTTPException
 from fastapi import Path
@@ -11,15 +10,18 @@ from src.controllers import UserController
 from src.dependencies import get_user_controller
 from src.schemas.data_transfer_objects import UserFullDto
 
-user_router = APIRouter(
-    prefix='/user',
-    tags=['Пользователи'],
+from .custom_router import CustomRouter
+
+web_user_router = CustomRouter(
+    router_prefix='/user',
+    name='Пользователи',
+    description='Методы для работы с пользователями',
     deprecated=False,
-    dependencies=None,
+    has_authentication=False,
 )
 
 
-@user_router.get(
+@web_user_router.api_router.get(
     '/many',
     summary='Список пользователей',
     response_model=List[UserFullDto],
@@ -32,7 +34,7 @@ async def get_user_many(
     return await user_controller.get_user_many()
 
 
-@user_router.get(
+@web_user_router.api_router.get(
     '/{user_id}',
     summary='Пользователь по идентификатору',
     response_model=UserFullDto,
@@ -49,7 +51,7 @@ async def get_user_by_id(
     return user
 
 
-@user_router.post(
+@web_user_router.api_router.post(
     '',
     summary='Создание пользователя',
     response_model=UserFullDto,
@@ -63,7 +65,7 @@ async def create_user(
     return await user_controller.create_user(user=user)
 
 
-@user_router.put(
+@web_user_router.api_router.put(
     '/{user_id}',
     summary='Редактирование пользователя',
     response_model=UserFullDto,
@@ -81,7 +83,7 @@ async def update_user(
     return updated
 
 
-@user_router.delete(
+@web_user_router.api_router.delete(
     '/{user_id}',
     summary='Удаление пользователя',
     status_code=status.HTTP_204_NO_CONTENT,

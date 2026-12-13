@@ -96,9 +96,10 @@ class AuthenticationController(TokensController):
             raise InvalidAccessTokenError()
         if await self._check_token(token_dto=token_dto):
             user_dto = await self._user_repository.get_one_full_by_id(object_id=token_dto.user_id)
-            if user_dto and not user_dto.is_deleted:
+            if user_dto and user_dto.id is not None and not user_dto.is_deleted:
                 return VerifyAccessTokenResponseMapper.map_verify_access_token_response(
                     access_token=verify_access_token_request.access_token,
+                    user_id=user_dto.id,
                 )
         raise InvalidAccessTokenError()
 
